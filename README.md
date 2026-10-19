@@ -2,7 +2,7 @@
 
 Producer-конец цепочки: пользователь правит таблицу в офисном пакете, макрос
 выгружает **колоночный JSON** с именем `<username>_<timestamp>.json` в папку,
-которую мониторит [`ds-loader`](https://github.com/A1eksMa/ds-loader) → `ds load`.
+которую мониторит [`ds-loader`](https://github.com/DS-Pipeline/ds-loader) → `ds load`.
 
 `<username>` — системное имя пользователя. **Каждый пользователь — отдельный
 источник `ds`**: нужен `sources/<username>/source.json` с его `key_label`.
