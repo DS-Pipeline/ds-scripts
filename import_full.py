@@ -9,8 +9,8 @@
 (см. `common.write_table`).
 
 Для поячеечного (diff) формата, выгружаемого `export_changes.py`, — используй
-`import_changes.py`; этот макрос ожидает именно колоночный JSON-объект и
-откажется от JSON-массива (сошлётся на `import_changes`).
+`import_diff_cells.py`; этот макрос ожидает именно колоночный JSON-объект и
+откажется от JSON-массива (сошлётся на `import_diff_cells`).
 """
 import inspect
 import logging
@@ -45,7 +45,7 @@ def import_full(*_args):
         if not isinstance(data, dict):
             logging.error(
                 "%s — не колоночный формат (верхний уровень не объект); "
-                "для поячеечного (diff) формата используй import_changes", path,
+                "для поячеечного (diff) формата используй import_diff_cells", path,
             )
             return
         if not data:

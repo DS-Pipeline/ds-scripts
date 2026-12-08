@@ -29,9 +29,9 @@ TABLE_START_ROW = 1  # строка 2 (0-based) -- A1 остаётся путё�
 _HEADERS = ("id", "lb", "val")
 
 
-def import_changes(*_args):
+def import_diff_cells(*_args):
     common.setup_logging()
-    logging.info("import_changes: старт")
+    logging.info("import_diff_cells: старт")
     try:
         doc = XSCRIPTCONTEXT.getDocument()  # noqa: F821
         sheet = common.active_sheet(doc)
@@ -65,8 +65,8 @@ def import_changes(*_args):
         common.write_table(sheet, _HEADERS, rows, start_row=TABLE_START_ROW)
         logging.info("%s — записано %d записей", path, len(rows))
     except Exception:
-        logging.exception("import_changes: сбой")
+        logging.exception("import_diff_cells: сбой")
         raise
 
 
-g_exportedScripts = (import_changes,)
+g_exportedScripts = (import_diff_cells,)
