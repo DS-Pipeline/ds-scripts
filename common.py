@@ -131,6 +131,56 @@ def get_sheet(sheets, name: str, index: int):
     return sheets.getByIndex(index)
 
 
+def active_sheet(doc):
+    """Текущий активный лист открытого документа — в отличие от `get_sheet` (по
+    имени/индексу), импорт пишет туда, где сейчас стоит пользователь."""
+    return doc.getCurrentController().getActiveSheet()
+
+
+def read_json_file(path: str):
+    """Прочитать и распарсить JSON-файл (UTF-8). Поднимает исключение при ошибке
+    чтения/парсинга — вызывающий макрос ловит её общим try/except (как и
+    export_*.py при записи)."""
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def json_cell_str(value: object) -> str:
+    """Значение ИЗ JSON (str/int/float/bool/None) -> строка для ЗАПИСИ в ячейку —
+    обратное направление к `cell_str()` выше (ячейка -> строка для JSON). `None`
+    (JSON `null`) -> пустая строка, как пустая ячейка везде в этих макросах, а не
+    текст `"None"`; остальное — как есть, без приведения float->int-строка
+    (`cell_str`'s "99.0" -> "99" не нужно: здесь значение уже из JSON, не из
+    офисного пакета, искажений типа "99.00" -> 99.0 при открытии тут не было)."""
+    return "" if value is None else str(value)
+
+
+def write_table(sheet, headers: list, rows: list, start_row: int = 1) -> None:
+    """Записать `headers` (строка `start_row`) и `rows` (со строки `start_row + 1`)
+    на `sheet`. Перед записью очищает СОДЕРЖИМОЕ (не оформление) той же области от
+    `start_row` до конца прежней использованной области — повторный запуск
+    (обновление) с файлом, в котором меньше строк/столбцов, не оставляет «хвостов»
+    от предыдущего импорта; ширина столбцов и оформление заголовков между запусками
+    сохраняются."""
+    cursor = sheet.createCursor()
+    cursor.gotoStartOfUsedArea(False)
+    cursor.gotoEndOfUsedArea(True)
+    ra = cursor.RangeAddress
+    if ra.EndRow >= start_row:
+        # CellFlags: VALUE(1) + DATETIME(2) + STRING(4) + FORMULA(16) = 23 —
+        # только содержимое; ANNOTATION/HARDATTR/STYLES/OBJECTS/EDITATTR/FORMATTED
+        # не трогаем, чтобы не сбрасывать оформление, заданное пользователем.
+        sheet.getCellRangeByPosition(0, start_row, ra.EndColumn, ra.EndRow).clearContents(23)
+
+    table = [tuple(json_cell_str(h) for h in headers)]
+    for row in rows:
+        table.append(tuple(json_cell_str(v) for v in row))
+
+    end_row = start_row + len(table) - 1
+    end_col = len(headers) - 1
+    sheet.getCellRangeByPosition(0, start_row, end_col, end_row).setDataArray(tuple(table))
+
+
 def _resolve_inbox_dir() -> Path:
     """INBOX_DIR, если она существует; иначе — ds-inbox (создаётся при необходимости).
 
