@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Устанавливает макросы AlterOffice (common.py, export_full.py, export_diff.py)
-# в папку пользовательских Python-скриптов AlterOffice 5:
+# Устанавливает макросы AlterOffice (common.py, export_full.py, export_diff.py,
+# export_changes.py) в папку пользовательских Python-скриптов AlterOffice 5:
 #   ~/.config/alteroffice/5/user/Scripts/python
 #
 # Создаёт папку, если её ещё нет. Идемпотентно — можно запускать повторно
-# (например, после обновления export_full.py/export_diff.py); перед
-# перезаписью уже установленного файла делает .bak-копию, чтобы не потерять
-# локальную правку INBOX_DIR/LOG_DIR в common.py (см. scripts/README.md
+# (например, после обновления export_full.py/export_diff.py/export_changes.py);
+# перед перезаписью уже установленного файла делает .bak-копию, чтобы не
+# потерять локальную правку INBOX_DIR/LOG_DIR в common.py (см. scripts/README.md
 # «Установка»).
 set -euo pipefail
 
@@ -19,7 +19,7 @@ echo "назначение: $DEST_DIR"
 
 mkdir -p "$DEST_DIR"
 
-for name in common.py export_full.py export_diff.py; do
+for name in common.py export_full.py export_diff.py export_changes.py; do
   src="$SCRIPTS_DIR/$name"
   dst="$DEST_DIR/$name"
   [ -f "$src" ] || { echo "!! не найден $src" >&2; exit 1; }
@@ -36,5 +36,6 @@ for name in common.py export_full.py export_diff.py; do
 done
 
 echo "Готово. В AlterOffice: Сервис → Макросы → Организовать макросы → Python →"
-echo "  export_full / export_diff. Не забудь задать INBOX_DIR (и, при необходимости,"
-echo "  LOG_DIR) в $DEST_DIR/common.py — install.sh их не трогает автоматически."
+echo "  export_full / export_diff / export_changes. Не забудь задать INBOX_DIR"
+echo "  (и, при необходимости, LOG_DIR) в $DEST_DIR/common.py — install.sh их не"
+echo "  трогает автоматически."
